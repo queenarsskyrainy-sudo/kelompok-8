@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title> I Wish | AI Wish Generator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+--bg:#020617;
+--card:rgba(255,255,255,.05);
+--text:#ffffff;
+--sub:#94a3b8;
+--primary:#4f46e5;
+--secondary:#06b6d4;
+}
+
+.light{
+--bg:#f8fafc;
+--card:rgba(255,255,255,.8);
+--text:#0f172a;
+--sub:#475569;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+scroll-behavior:smooth;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+overflow-x:hidden;
+transition:.3s;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+nav{
+position:fixed;
+top:0;
+width:100%;
+padding:20px 8%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+backdrop-filter:blur(12px);
+background:rgba(0,0,0,.2);
+z-index:1000;
+}
+
+.logo{
+font-size:30px;
+font-weight:800;
+}
+
+.logo span{
+color:var(--primary);
+}
+
+.nav-right{
+display:flex;
+gap:15px;
+align-items:center;
+}
+
+.toggle{
+cursor:pointer;
+padding:10px 14px;
+border-radius:12px;
+border:none;
+background:var(--primary);
+color:white;
+}
+
+.hero{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:120px 8%;
+}
+
+.hero-content{
+max-width:1200px;
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:60px;
+align-items:center;
+}
+
+.hero h1{
+font-size:70px;
+line-height:1.1;
+margin-bottom:20px;
+}
+
+.gradient{
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.hero p{
+font-size:20px;
+color:var(--sub);
+line-height:1.8;
+margin-bottom:35px;
+}
+
+.btn{
+padding:15px 28px;
+background:var(--primary);
+color:white;
+text-decoration:none;
+border-radius:15px;
+font-weight:600;
+transition:.3s;
+display:inline-block;
+}
+
+.btn:hover{
+transform:translateY(-3px);
+box-shadow:0 0 25px rgba(79,70,229,.6);
+}
+
+.glass{
+background:var(--card);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.1);
+padding:30px;
+border-radius:25px;
+box-shadow:0 0 30px rgba(79,70,229,.2);
+}
+
+input,select,textarea{
+width:100%;
+padding:15px;
+margin-top:12px;
+margin-bottom:15px;
+border:none;
+border-radius:12px;
+background:rgba(255,255,255,.08);
+color:var(--text);
+outline:none;
+}
+
+button{
+border:none;
+cursor:pointer;
+}
+
+.generate-btn{
+width:100%;
+padding:15px;
+border-radius:12px;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+color:white;
+font-weight:700;
+}
+
+.output{
+margin-top:20px;
+padding:20px;
+border-radius:15px;
+background:rgba(255,255,255,.05);
+min-height:120px;
+line-height:1.8;
+}
+
+.features{
+padding:100px 8%;
+}
+
+.section-title{
+text-align:center;
+font-size:45px;
+margin-bottom:60px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:30px;
+}
+
+.card{
+padding:30px;
+border-radius:20px;
+background:var(--card);
+backdrop-filter:blur(15px);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-10px);
+box-shadow:0 0 30px rgba(79,70,229,.3);
+}
+
+.card h3{
+margin-bottom:15px;
+}
+
+.card p{
+color:var(--sub);
+}
+
+footer{
+padding:40px;
+text-align:center;
+color:var(--sub);
+}
+
+@media(max-width:900px){
+
+.hero-content{
+grid-template-columns:1fr;
+}
+
+.hero h1{
+font-size:50px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<nav>
+<div class="logo">I <span>Wishz</span></div>
+
+<div class="nav-right">
+<button class="toggle" onclick="toggleMode()">
+🌙 Theme
+</button>
+</div>
+</nav>
+
+<section class="hero">
+
+<div class="hero-content">
+
+<div>
+
+<h1>
+Turn Every Wish Into
+<span class="gradient">A Beautiful Memory</span>
+</h1>
+
+<p>
+Create personalized wishes powered by Kel-8.
+Perfect for birthdays, anniversaries,
+graduations and every meaningful moment.
+</p>
+
+<a href="#generator" class="btn">
+Start Creating
+</a>
+
+</div>
+
+<div class="glass" id="generator">
+
+<h2>✨ AI Wish Generator</h2>
+
+<input id="name" placeholder="Recipient Name">
+
+<select id="occasion">
+<option>Birthday</option>
+<option>Anniversary</option>
+<option>Graduation</option>
+<option>Wedding</option>
+</select>
+
+<select id="tone">
+<option>Romantic</option>
+<option>Friendly</option>
+<option>Formal</option>
+<option>Funny</option>
+</select>
+
+<button class="generate-btn" onclick="generateWish()">
+Generate Wish
+</button>
+
+<div class="output" id="output">
+Your generated wish will appear here...
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="features">
+
+<h2 class="section-title">
+Why Wishz?
+</h2>
+
+<div class="grid">
+
+<div class="card">
+<h3>🎂 Birthday Wishes</h3>
+<p>Create heartfelt birthday messages instantly.</p>
+</div>
+
+<div class="card">
+<h3>💖 Romantic Messages</h3>
+<p>Express love in a meaningful and memorable way.</p>
+</div>
+
+<div class="card">
+<h3>🎓 Graduation Wishes</h3>
+<p>Celebrate achievements with beautiful words.</p>
+</div>
+
+</div>
+
+</section>
+
+<footer>
+© 2026 Wishz — Words That Become Memories
+</footer>
+
+<script>
+
+/* DARK MODE */
+
+function toggleMode(){
+document.body.classList.toggle('light');
+}
+
+/* AI WISH GENERATOR */
+
+function generateWish(){
+
+const name=document.getElementById('name').value || 'My Friend';
+const occasion=document.getElementById('occasion').value;
+const tone=document.getElementById('tone').value;
+
+let wish='';
+
+if(occasion==='Birthday'){
+
+if(tone==='Romantic'){
+wish=`Happy Birthday, ${name}! ❤️
+You are one of the most precious people in my life. May your day be filled with happiness, love, and beautiful memories.`;
+}
+
+if(tone==='Friendly'){
+wish=`Happy Birthday, ${name}! 🎉
+May your year be filled with laughter, success, and unforgettable adventures.`;
+}
+
+if(tone==='Formal'){
+wish=`Happy Birthday, ${name}.
+Wishing you continued success, happiness, and prosperity in the coming year.`;
+}
+
+if(tone==='Funny'){
+wish=`Happy Birthday, ${name}! 😂
+Don't count the candles. Just enjoy the cake before it disappears.`;
+}
+
+}
+
+if(occasion==='Anniversary'){
+wish=`Happy Anniversary, ${name}! 💖
+May your journey together continue to be filled with love, trust, and countless beautiful moments.`;
+}
+
+if(occasion==='Graduation'){
+wish=`Congratulations, ${name}! 🎓
+Your hard work and dedication have paid off. Wishing you success in every step ahead.`;
+}
+
+if(occasion==='Wedding'){
+wish=`Congratulations on your wedding, ${name}! 💍
+May your marriage be filled with endless joy, love, and blessings.`;
+}
+
+document.getElementById('output').innerHTML=wish;
+
+}
+
+/* STAR PARTICLES */
+
+const canvas=document.getElementById("stars");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+
+for(let i=0;i<250;i++){
+
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+s:Math.random()*1
+});
+
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="white";
+
+stars.forEach(star=>{
+
+ctx.beginPath();
+ctx.arc(star.x,star.y,star.r,0,Math.PI*2);
+ctx.fill();
+
+star.y+=star.s;
+
+if(star.y>canvas.height){
+star.y=0;
+star.x=Math.random()*canvas.width;
+}
+
+});
+
+requestAnimationFrame(animate);
+
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+});
+
+</script>
+
+</body>
+</html>
